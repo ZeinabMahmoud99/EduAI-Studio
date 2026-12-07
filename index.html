@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduAI Studio | استوديو التعليم الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles/styles.css" />
+  </head>
+  <body class="min-h-screen">
+    <header class="topbar">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+        <div class="flex items-center gap-3">
+          <span class="logo-mark" aria-hidden="true">E</span>
+          <div>
+            <h1 class="text-lg font-extrabold leading-6">EduAI Studio</h1>
+            <p class="text-xs text-teal-100">تلخيص الدروس وبناء الاختبارات والأنشطة</p>
+          </div>
+        </div>
+        <span class="topbar-note">Gemini و OpenRouter</span>
+      </div>
+    </header>
+
+    <main class="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[340px_1fr] lg:items-start">
+      <aside class="space-y-4 lg:sticky lg:top-4">
+        <section class="panel">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="panel-title">مصدر الدرس</h2>
+            <span id="charCount" class="text-xs text-slate-500">0 حرف</span>
+          </div>
+
+          <label class="dropzone" id="dropzone" for="lessonFile">
+            <input id="lessonFile" class="sr-only" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" />
+            <span class="dropzone-title">ارفع ملف الدرس</span>
+            <span class="dropzone-hint">ملف .txt أو .md، أو اسحبه وأفلته هنا</span>
+          </label>
+          <div id="fileChip" class="file-chip hidden">
+            <span id="fileName" class="truncate"></span>
+            <button id="clearFile" type="button" class="file-chip-x" aria-label="إزالة الملف">×</button>
+          </div>
+
+          <label class="field-label mt-4" for="topic">أو اكتب الموضوع والنص هنا</label>
+          <textarea
+            id="topic"
+            class="field min-h-36 resize-y leading-7"
+            placeholder="مثال: الجهاز الهضمي عند الإنسان، ووظائف أعضائه"
+          ></textarea>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title mb-3">ماذا تريد أن تنشئ؟</h2>
+          <div class="segmented" role="tablist">
+            <button class="tab-button active" role="tab" data-tab="summary">تلخيص</button>
+            <button class="tab-button" role="tab" data-tab="quiz">اختبار</button>
+            <button class="tab-button" role="tab" data-tab="activity">نشاط</button>
+          </div>
+
+          <div class="mt-4">
+            <div id="summaryOptions" class="space-y-3">
+              <div>
+                <label class="field-label" for="summaryLength">طول الملخص</label>
+                <select id="summaryLength" class="field">
+                  <option value="قصير">قصير (فقرة ونقاط أساسية)</option>
+                  <option value="متوسط" selected>متوسط</option>
+                  <option value="مفصل">مفصل (يغطي كل أقسام الدرس)</option>
+                </select>
+              </div>
+              <label class="check-row">
+                <input id="includeTerms" type="checkbox" checked />
+                <span>استخرج المصطلحات المهمة مع تعريفاتها</span>
+              </label>
+            </div>
+
+            <div id="quizOptions" class="hidden grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="questionCount">عدد الأسئلة</label>
+                <select id="questionCount" class="field">
+                  <option>5</option>
+                  <option selected>10</option>
+                  <option>15</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="difficulty">الصعوبة</label>
+                <select id="difficulty" class="field">
+                  <option value="سهل">سهل</option>
+                  <option value="متوسط" selected>متوسط</option>
+                  <option value="صعب">صعب</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="field-label" for="questionType">نوع الأسئلة</label>
+                <select id="questionType" class="field">
+                  <option value="اختيار من متعدد وصح أو خطأ">اختيار من متعدد + صح أو خطأ</option>
+                  <option value="اختيار من متعدد فقط">اختيار من متعدد فقط</option>
+                  <option value="صح أو خطأ فقط">صح أو خطأ فقط</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="activityOptions" class="hidden">
+              <label class="field-label" for="activityType">نوع النشاط</label>
+              <select id="activityType" class="field">
+                <option value="matching">توصيل المصطلح بالتعريف</option>
+                <option value="ordering">ترتيب الخطوات</option>
+                <option value="flashcards">بطاقات تعليمية</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="generateBtn" class="btn-primary mt-5 w-full">
+            <span id="generateText">لخّص الدرس</span>
+            <span id="loadingSpinner" class="spinner hidden"></span>
+          </button>
+        </section>
+
+        <details class="panel settings">
+          <summary>إعدادات الموديل والمفتاح</summary>
+          <div class="mt-4">
+            <label class="field-label" for="provider">مزود الخدمة</label>
+            <select id="provider" class="field">
+              <option value="gemini">Google Gemini</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+
+            <label class="field-label mt-3" for="model">الموديل</label>
+            <select id="model" class="field">
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+            </select>
+
+            <label class="field-label mt-3" for="apiKey">API Key</label>
+            <input id="apiKey" class="field" type="password" placeholder="ضع مفتاح API هنا" autocomplete="off" />
+            <button id="saveKey" class="btn-secondary mt-3 w-full">حفظ المفتاح لهذه الجلسة</button>
+            <p id="keyStatus" class="mt-2 text-xs text-slate-500" aria-live="polite">لم يتم إدخال مفتاح بعد.</p>
+            <p class="notice mt-3">
+              المفتاح يبقى في Session Storage ويُمسح عند إغلاق التبويب. الصفحة تتصل بالمزود من المتصفح
+              مباشرة، لذلك أي زائر لموقع منشور يقدر يقرأ المفتاح. للنشر الفعلي مرّر الطلبات عبر Backend Proxy.
+            </p>
+          </div>
+        </details>
+      </aside>
+
+      <section class="min-w-0 space-y-4">
+        <div class="panel workspace">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-extrabold">مساحة العمل</h2>
+            <span id="contentBadge" class="badge">تلخيص</span>
+          </div>
+          <div id="output" class="mt-5">
+            <div class="empty-state">
+              <h3 class="font-bold text-slate-700">لا يوجد محتوى بعد</h3>
+              <p class="mt-2 max-w-sm text-sm leading-7 text-slate-500">
+                ارفع ملف الدرس أو الصق نصه، اختر ما تريد إنشاءه، ثم اضغط الزر.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div id="feedback" class="hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+        <footer class="px-2 text-center text-xs leading-6 text-slate-500">
+          راجع الملخصات والأسئلة والإجابات قبل استخدامها مع الطلاب.
+        </footer>
+      </section>
+    </main>
+    <script src="assets/scripts/app.js"></script>
+  </body>
+</html>
